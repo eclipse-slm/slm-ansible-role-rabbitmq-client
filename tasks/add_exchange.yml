@@ -5,7 +5,7 @@
     that:
       - (ENV.RABBITMQ.SCHEME.INTERNAL is defined) and (ENV.RABBITMQ.SCHEME.INTERNAL|length > 0)                             # Scheme of the RabbitMQ Management API
       - (ENV.RABBITMQ.HOST.INTERNAL is defined) and (ENV.RABBITMQ.HOST.INTERNAL|length > 0)                                 # Host of the RabbitMQ Management API
-      - (ENV.RABBITMQ.MANAGEMENT_PORT.INTERNAL is defined) and (ENV.RABBITMQ.MANAGEMENT_PORT.INTERNAL|length > 0)           # Port of the RabbitMQ Management API
+      - (ENV.RABBITMQ.MANAGEMENT_PORT.INTERNAL is defined)                                                                  # Port of the RabbitMQ Management API
       - (app_configs.rabbitmq.users.admin.username is defined) and (app_configs.rabbitmq.users.admin.username|length > 0)   # Username of the RabbitMQ Management API
       - (app_configs.rabbitmq.users.admin.password is defined) and (app_configs.rabbitmq.users.admin.password|length > 0)   # Password of the RabbitMQ Management API
       - (_exchange_name is defined) and (_exchange_name|length > 0)                                                         # Name of the exchange to be created
