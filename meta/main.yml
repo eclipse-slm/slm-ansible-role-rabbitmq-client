@@ -1,4 +1,5 @@
-#SPDX-License-Identifier: MIT-0
+---
+# SPDX-License-Identifier: MIT-0
 galaxy_info:
   author: Benjamin Goetz
   description: Manage RabbitMQ exchanges and users via the RabbitMQ Management API
@@ -30,7 +31,6 @@ galaxy_info:
     - amqp
     - slm
     - eclipse
-    -FraunhoferIPA
 
 dependencies: []
   # List your role dependencies here, one per line. Be sure to remove the '[]' above,
