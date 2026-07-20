@@ -4,7 +4,7 @@ galaxy_info:
   description: Manage RabbitMQ exchanges and users via the RabbitMQ Management API
   company: Fraunhofer IPA
   role_name: rabbitmq_client
-  namespace: eclipse-slm
+  namespace: eclipse_slm
 
   # If the issue tracker for your role is not on github, uncomment the
   # next line and provide a value
