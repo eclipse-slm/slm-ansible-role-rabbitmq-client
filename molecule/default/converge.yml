@@ -1,0 +1,38 @@
+---
+# Purpose: bring the instance to the desired state by running the role under test.
+# Molecule calls this playbook with `molecule converge`.
+- name: Converge
+  hosts: localhost
+  connection: local
+  gather_facts: false # Disable if your role does not rely on facts
+  vars:
+    ENV:
+      RABBITMQ:
+        SCHEME:
+          INTERNAL: "http"
+        HOST:
+          INTERNAL: "localhost"
+        MANAGEMENT_PORT:
+          INTERNAL: "15672"
+    app_configs:
+      rabbitmq:
+        users:
+          admin:
+            username: "rabbitmq"
+            password: "rabbitmq"
+          test_user:
+            username: "test_user"
+            password: "test_password"
+    add_user_to_app_config: false
+    exchange:
+      name: "test_exchange"
+    user:
+      name: "test_user"
+  tasks:
+    # TEST EXCHANGE ACTIONS:
+    - name: "Test Exchange Creation"
+      ansible.builtin.include_tasks: tasks/test_exchange.yml
+
+    # TEST USER ACTIONS:
+    - name: "Test User Creation"
+      ansible.builtin.include_tasks: tasks/test_user.yml

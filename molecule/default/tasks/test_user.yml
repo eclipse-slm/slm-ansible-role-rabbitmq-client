@@ -1,0 +1,28 @@
+---
+- name: Apply add_user tasks
+  ansible.builtin.include_role:
+    name: ../../../slm-ansible-role-rabbitmq-client
+    tasks_from: add_user
+  vars:
+    _username: "{{ user.name }}"
+
+- name: Get all users via REST API
+  ansible.builtin.uri:
+    url: "http://{{ ENV.RABBITMQ.HOST.INTERNAL }}:{{ ENV.RABBITMQ.MANAGEMENT_PORT.INTERNAL }}/api/users"
+    method: GET
+    user: "{{ app_configs.rabbitmq.users.admin.username }}"
+    password: "{{ app_configs.rabbitmq.users.admin.password }}"
+    force_basic_auth: true
+    return_content: true
+    status_code: 200
+  register: rabbitmq_users_response
+
+- name: Set fact for rabbitmq user list
+  ansible.builtin.set_fact:
+    rabbitmq_user_list: "{{ rabbitmq_users_response.json | map(attribute='name') | list }}"
+
+- name: Assert that the user '{{ user.name }}' exists in RabbitMQ
+  ansible.builtin.assert:
+    that:
+      - user.name in rabbitmq_user_list
+    fail_msg: "User '{{ user.name }}' does not exist in RabbitMQ; Current users: {{ rabbitmq_user_list }}"

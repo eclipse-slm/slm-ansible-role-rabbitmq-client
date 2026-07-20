@@ -1,0 +1,29 @@
+---
+- name: Apply add_exchange tasks
+  ansible.builtin.include_role:
+    name: ../../../slm-ansible-role-rabbitmq-client
+    tasks_from: add_exchange
+  vars:
+    _exchange_name: "{{ exchange.name }}"
+
+- name: Get all exchanges via REST API
+  ansible.builtin.uri:
+    url: "http://{{ ENV.RABBITMQ.HOST.INTERNAL }}:{{ ENV.RABBITMQ.MANAGEMENT_PORT.INTERNAL }}/api/exchanges"
+    method: GET
+    user: "{{ app_configs.rabbitmq.users.admin.username }}"
+    password: "{{ app_configs.rabbitmq.users.admin.password }}"
+    force_basic_auth: true
+    return_content: true
+    status_code: 200
+  register: rabbitmq_exchanges_response
+  retries: 5
+  until: rabbitmq_exchanges_response.status == 200
+
+- name: Set list of exchange names
+  ansible.builtin.set_fact:
+    exchange_names: "{{ rabbitmq_exchanges_response.json | map(attribute='name') | list }}"
+
+- name: Assert that the test exchange is present in the list of exchanges
+  ansible.builtin.assert:
+    that:
+      - exchange.name in exchange_names

@@ -1,0 +1,25 @@
+---
+### Inputs
+- name: "Assert inputs of 'rabbitmq/client | add_exchange.yml'"
+  ansible.builtin.assert:
+    that:
+      - (ENV.RABBITMQ.SCHEME.INTERNAL is defined) and (ENV.RABBITMQ.SCHEME.INTERNAL|length > 0)                             # Scheme of the RabbitMQ Management API
+      - (ENV.RABBITMQ.HOST.INTERNAL is defined) and (ENV.RABBITMQ.HOST.INTERNAL|length > 0)                                 # Host of the RabbitMQ Management API
+      - (ENV.RABBITMQ.MANAGEMENT_PORT.INTERNAL is defined) and (ENV.RABBITMQ.MANAGEMENT_PORT.INTERNAL|length > 0)           # Port of the RabbitMQ Management API
+      - (app_configs.rabbitmq.users.admin.username is defined) and (app_configs.rabbitmq.users.admin.username|length > 0)   # Username of the RabbitMQ Management API
+      - (app_configs.rabbitmq.users.admin.password is defined) and (app_configs.rabbitmq.users.admin.password|length > 0)   # Password of the RabbitMQ Management API
+      - (_exchange_name is defined) and (_exchange_name|length > 0)                                                         # Name of the exchange to be created
+    fail_msg: "One or more required inputs are missing or empty. Please check the input variables."
+
+- name: "RabbitMQ | Client | Add exchange '{{ _exchange_name }}' using the RabbitMQ Management API"
+  community.rabbitmq.rabbitmq_exchange:
+    login_protocol: "{{ ENV.RABBITMQ.SCHEME.INTERNAL }}"
+    login_host: "{{ ENV.RABBITMQ.HOST.INTERNAL }}"
+    login_port: "{{ ENV.RABBITMQ.MANAGEMENT_PORT.INTERNAL }}"
+    login_user: "{{ app_configs.rabbitmq.users.admin.username }}"
+    login_password: "{{ app_configs.rabbitmq.users.admin.password }}"
+    name: "{{ _exchange_name }}"
+    exchange_type: "topic"
+    durable: "true"
+    internal: "false"
+    state: "present"
