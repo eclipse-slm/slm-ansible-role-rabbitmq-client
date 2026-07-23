@@ -60,3 +60,9 @@
     tags: "{{ _tags | default('') }}"
     permissions: "{{ _permissions | default([]) }}"
     state: present
+
+### Outputs
+- name: "RabbitMQ | Client | Output user '{{ app_configs.rabbitmq.users[_username].username }}' credentials"
+  ansible.builtin.set_fact:
+    rabbitmq_new_user_username: "{{ _username }}"
+    rabbitmq_new_user_password: "{{ __password }}"
