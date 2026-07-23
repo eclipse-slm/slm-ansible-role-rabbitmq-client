@@ -35,7 +35,7 @@
   when: (_password is defined) and (_password | length > 0)
 
 - debug:
-    var: app_configs:
+    var: app_configs
 
 - name: "{{ _app_name }} | Update config dictionary and override default values"
   when: (app_configs['rabbitmq'].users[_username].password is not defined) or (app_configs['rabbitmq'].users[_username].password | length == 0)
