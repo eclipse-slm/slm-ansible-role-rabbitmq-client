@@ -23,6 +23,7 @@
 #   vars:
 #     _app_name: "rabbitmq"
 
+
 - name: "{{ _app_name }} | Create password for user '{{ _username }}'"
   ansible.builtin.set_fact:
     __password: "{{ lookup('ansible.builtin.password', '/dev/null', chars=['ascii_lowercase', 'ascii_uppercase', 'digits'], length=24) }}"
@@ -33,12 +34,15 @@
     __password: "{{ _password }}"
   when: (_password is defined) and (_password | length > 0)
 
+- debug:
+    var: app_configs:
+
 - name: "{{ _app_name }} | Update config dictionary and override default values"
-  when: (app_configs[_app_name].users[_username].password is not defined) or (app_configs[_app_name].users[_username].password | length == 0)
+  when: (app_configs['rabbitmq'].users[_username].password is not defined) or (app_configs['rabbitmq'].users[_username].password | length == 0)
   ansible.builtin.set_fact:
     app_configs: "{{ app_configs | default({}) | combine(
         {
-          _app_name: {
+          'rabbitmq': {
             'users': {
               _username: {
                 'username': _username,
