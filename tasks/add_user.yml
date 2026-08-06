@@ -1,5 +1,5 @@
 ### Inputs
-- name: "Assert inputs of 'rabbitmq/client | add_user.yml'"
+- name: "RabbitMQ_CLIENT | Assert inputs | add_user.yml"
   ansible.builtin.assert:
     that:
       - (ENV.RABBITMQ.SCHEME.INTERNAL is defined) and (ENV.RABBITMQ.SCHEME.INTERNAL|length > 0)                             # Scheme of the RabbitMQ Management API
@@ -16,18 +16,18 @@
     # - _password               # Password of the user to be created (default: random password)
 
 
-- name: "RabbitMQ | Client | Create password for user '{{ _username }}'"
+- name: "RabbitMQ_CLIENT | Create password for user '{{ _username }}'"
   when: (_password is not defined) or (_password | length == 0)
   ansible.builtin.set_fact:
     __password: "{{ lookup('ansible.builtin.password', '/dev/null', chars=['ascii_lowercase', 'ascii_uppercase', 'digits'], length=24) }}"
 
-- name: "RabbitMQ | Client | Use provided password for user '{{ _username }}'"
+- name: "RabbitMQ_CLIENT | Use provided password for user '{{ _username }}'"
   when: (_password is defined) and (_password | length > 0)
   ansible.builtin.set_fact:
     __password: "{{ _password }}"
 
 
-- name: "RabbitMQ | Client | Update config dictionary and override default values"
+- name: "RabbitMQ_CLIENT | Update config dictionary and override default values"
   when: (app_configs['rabbitmq'].users[_username].password is not defined) or (app_configs['rabbitmq'].users[_username].password | length == 0)
   ansible.builtin.set_fact:
     app_configs: "{{ app_configs | default({}) | combine(
@@ -42,21 +42,21 @@
           }
         }, recursive=true) }}"
 
-- name: "RabbitMQ | Client | Add or update user '{{ app_configs.rabbitmq.users[_username].username }}' using the RabbitMQ Management API"
+- name: "RabbitMQ_CLIENT | Add or update user '{{ app_configs.rabbitmq.users[_username].username }}' using the RabbitMQ Management API"
   community.rabbitmq.rabbitmq_user:
     login_protocol: "{{ ENV.RABBITMQ.SCHEME.INTERNAL }}"
     login_host: "{{ ENV.RABBITMQ.HOST.INTERNAL }}"
     login_port: "{{ ENV.RABBITMQ.MANAGEMENT_PORT.INTERNAL }}"
     login_user: "{{ app_configs.rabbitmq.users.admin.username }}"
     login_password: "{{ app_configs.rabbitmq.users.admin.password }}"
-    user:  "{{ app_configs.rabbitmq.users[_username].username }}"
+    user: "{{ app_configs.rabbitmq.users[_username].username }}"
     password: "{{ app_configs.rabbitmq.users[_username].password }}"
     tags: "{{ _tags | default('') }}"
     permissions: "{{ _permissions | default([]) }}"
     state: present
 
 ### Outputs
-- name: "RabbitMQ | Client | Output user '{{ app_configs.rabbitmq.users[_username].username }}' credentials"
+- name: "RabbitMQ_CLIENT | Output user '{{ app_configs.rabbitmq.users[_username].username }}' credentials"
   ansible.builtin.set_fact:
     rabbitmq_new_user_username: "{{ _username }}"
     rabbitmq_new_user_password: "{{ __password }}"
