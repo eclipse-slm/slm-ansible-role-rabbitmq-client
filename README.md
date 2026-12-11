@@ -99,3 +99,9 @@ MIT-0
 **Author**: Benjamin Goetz  
 **Company**: Fraunhofer IPA  
 **Namespace**: eclipse-slm
+
+## Secrets in the output
+
+Tasks that handle passwords, tokens, client secrets or configs read from Consul run with `no_log`, because the
+installer log is shown in the installer UI. For debugging, run with `-e slm_log_secrets=true` to see their output;
+never share such a log.
